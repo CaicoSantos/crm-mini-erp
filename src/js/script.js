@@ -9,7 +9,32 @@ async function buscarClientes() {
     });
 
     const clientes = await resposta.json();
-    console.log(clientes);
+    const lista = document.getElementById("lista-clientes");
+
+    clientes.forEach(cliente => {
+        const item = document.createElement("li");
+        item.textContent = `${cliente.nome} - ${cliente.empresa}`;
+        lista.appendChild(item);
+    });
 }
 
 buscarClientes();
+
+async function buscarLeads() {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/leads?select=*`, {
+        headers: {
+            "apikey": SUPABASE_KEY
+        }
+    });
+
+    const leads = await resposta.json();
+    const lista = document.getElementById("lista-leads");
+
+    leads.forEach(lead => {
+        const item = document.createElement("li");
+        item.textContent = `${lead.nome} - ${lead.etapa} - retorno: ${lead.proximo_contato}`;
+        lista.appendChild(item);
+    });
+}
+
+buscarLeads();
