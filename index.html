@@ -67,6 +67,17 @@
             <ul id="lista-produtos"></ul>
         </section>
 
+        <section id="pedidos">
+            <h2>Pedidos</h2>
+            <form id="form-pedido">
+                <select id="pedido-cliente" required></select>
+                <select id="pedido-produto" required></select>
+                <input type="number" id="pedido-quantidade" placeholder="Qtd" value="1" min="1">
+                <button type="submit">Criar pedido</button>
+            </form>
+            <ul id="lista-pedidos"></ul>
+        </section>
+
     </main>
 
     <script src="./src/js/script.js"></script>

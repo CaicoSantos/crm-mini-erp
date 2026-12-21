@@ -1,5 +1,7 @@
 const SUPABASE_URL = "https://xcjqxzyzmlrpyouwezme.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjanF4enl6bWxycHlvdXdlem1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDk3OTYsImV4cCI6MjExMjI4NTc5Nn0.aM1b3AVl58WNjH4__YJAZXK0Aej0fqBLg6NOelZ3u3s";
+let clientesGlobais = [];
+let produtosGlobais = [];
 
 async function buscarClientes() {
     const resposta = await fetch(`${SUPABASE_URL}/rest/v1/clientes?select=*`, {
@@ -18,6 +20,15 @@ async function buscarClientes() {
     });
 
     document.getElementById("total-clientes").textContent = clientes.length;
+
+    clientesGlobais = clientes;
+    const seletorCliente = document.getElementById("pedido-cliente");
+    clientes.forEach(cliente => {
+        const opcao = document.createElement("option");
+        opcao.value = cliente.id;
+        opcao.textContent = cliente.nome;
+        seletorCliente.appendChild(opcao);
+    });
 }
 
 buscarClientes();
@@ -135,6 +146,15 @@ async function buscarProdutos() {
         item.textContent = `${produto.nome} - R$ ${produto.preco} - estoque: ${produto.estoque}`;
         lista.appendChild(item);
     });
+
+    produtosGlobais = produtos;
+    const seletorProduto = document.getElementById("pedido-produto");
+    produtos.forEach(produto => {
+        const opcao = document.createElement("option");
+        opcao.value = produto.id;
+        opcao.textContent = produto.nome;
+        seletorProduto.appendChild(opcao);
+    });
 }
 
 buscarProdutos();
@@ -160,5 +180,68 @@ formProduto.addEventListener("submit", async (evento) => {
     });
 
     formProduto.reset();
+    location.reload();
+});
+
+async function buscarPedidos() {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/pedidos?select=*,clientes(nome),produtos(nome)`, {
+        headers: {
+            "apikey": SUPABASE_KEY
+        }
+    });
+
+    const pedidos = await resposta.json();
+    const lista = document.getElementById("lista-pedidos");
+
+    pedidos.forEach(pedido => {
+        const item = document.createElement("li");
+        item.textContent = `${pedido.clientes.nome} comprou ${pedido.quantidade}x ${pedido.produtos.nome} - total R$ ${pedido.total}`;
+        lista.appendChild(item);
+    });
+}
+
+buscarPedidos();
+
+const formPedido = document.getElementById("form-pedido");
+
+formPedido.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const clienteId = Number(document.getElementById("pedido-cliente").value);
+    const produtoId = Number(document.getElementById("pedido-produto").value);
+    const quantidade = Number(document.getElementById("pedido-quantidade").value) || 1;
+
+    const produto = produtosGlobais.find(p => p.id === produtoId);
+
+    if (quantidade > produto.estoque) {
+        alert("Estoque insuficiente");
+        return;
+    }
+
+    const total = produto.preco * quantidade;
+
+    await fetch(`${SUPABASE_URL}/rest/v1/pedidos`, {
+        method: "POST",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            cliente_id: clienteId,
+            produto_id: produtoId,
+            quantidade: quantidade,
+            total: total
+        })
+    });
+
+    await fetch(`${SUPABASE_URL}/rest/v1/produtos?id=eq.${produtoId}`, {
+        method: "PATCH",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ estoque: produto.estoque - quantidade })
+    });
+
     location.reload();
 });
