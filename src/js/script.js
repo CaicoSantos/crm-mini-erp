@@ -16,6 +16,8 @@ async function buscarClientes() {
         item.textContent = `${cliente.nome} - ${cliente.empresa}`;
         lista.appendChild(item);
     });
+
+    document.getElementById("total-clientes").textContent = clientes.length;
 }
 
 buscarClientes();
@@ -35,6 +37,61 @@ async function buscarLeads() {
         item.textContent = `${lead.nome} - ${lead.etapa} - retorno: ${lead.proximo_contato}`;
         lista.appendChild(item);
     });
+
+    document.getElementById("total-leads").textContent = leads.length;
+
+    const hoje = new Date().toISOString().slice(0, 10);
+    const retornos = leads.filter(lead => lead.proximo_contato === hoje);
+    document.getElementById("retornos-hoje").textContent = retornos.length;
 }
 
 buscarLeads();
+
+const formCliente = document.getElementById("form-cliente");
+
+formCliente.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const novoCliente = {
+        nome: document.getElementById("cliente-nome").value,
+        empresa: document.getElementById("cliente-empresa").value,
+        telefone: document.getElementById("cliente-telefone").value
+    };
+
+    await fetch(`${SUPABASE_URL}/rest/v1/clientes`, {
+        method: "POST",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(novoCliente)
+    });
+
+    formCliente.reset();
+    location.reload();
+});
+
+const formLead = document.getElementById("form-lead");
+
+formLead.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const novoLead = {
+        nome: document.getElementById("lead-nome").value,
+        telefone: document.getElementById("lead-telefone").value,
+        origem: document.getElementById("lead-origem").value,
+        proximo_contato: document.getElementById("lead-retorno").value || null
+    };
+
+    await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
+        method: "POST",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(novoLead)
+    });
+
+    formLead.reset();
+    location.reload();
+});

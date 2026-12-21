@@ -17,19 +17,46 @@
     <main>
         <section id="dashboard">
             <h2>Dashboard</h2>
+            <div class="kpis">
+                <div class="kpi">
+                    <span id="total-clientes">0</span>
+                    <p>Clientes</p>
+                </div>
+                <div class="kpi">
+                    <span id="total-leads">0</span>
+                    <p>Leads</p>
+                </div>
+                <div class="kpi">
+                    <span id="retornos-hoje">0</span>
+                    <p>Retornos de hoje</p>
+                </div>
+            </div>
         </section>
 
         <section id="clientes">
             <h2>Clientes</h2>
+            <form id="form-cliente">
+                <input type="text" id="cliente-nome" placeholder="Nome" required>
+                <input type="text" id="cliente-empresa" placeholder="Empresa">
+                <input type="text" id="cliente-telefone" placeholder="Telefone">
+                <button type="submit">Cadastrar</button>
+            </form>
             <ul id="lista-clientes"></ul>
         </section>
 
         <section id="leads">
             <h2>Leads</h2>
+            <form id="form-lead">
+                <input type="text" id="lead-nome" placeholder="Nome" required>
+                <input type="text" id="lead-telefone" placeholder="Telefone">
+                <input type="text" id="lead-origem" placeholder="Origem">
+                <input type="date" id="lead-retorno">
+                <button type="submit">Cadastrar lead</button>
+            </form>
             <ul id="lista-leads"></ul>
         </section>
 
-        
+
 
     </main>
 
