@@ -32,11 +32,35 @@ async function buscarLeads() {
     const leads = await resposta.json();
     const lista = document.getElementById("lista-leads");
 
+
     leads.forEach(lead => {
         const item = document.createElement("li");
-        item.textContent = `${lead.nome} - ${lead.etapa} - retorno: ${lead.proximo_contato}`;
+        item.textContent = `${lead.nome} - retorno: ${lead.proximo_contato} `;
+
+        const seletor = document.createElement("select");
+        ["novo", "em conversa", "agendado", "fechou"].forEach(etapa => {
+            const opcao = document.createElement("option");
+            opcao.value = etapa;
+            opcao.textContent = etapa;
+            if (etapa === lead.etapa) opcao.selected = true;
+            seletor.appendChild(opcao);
+        });
+
+        seletor.addEventListener("change", async () => {
+            await fetch(`${SUPABASE_URL}/rest/v1/leads?id=eq.${lead.id}`, {
+                method: "PATCH",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ etapa: seletor.value })
+            });
+        });
+
+        item.appendChild(seletor);
         lista.appendChild(item);
     });
+
 
     document.getElementById("total-leads").textContent = leads.length;
 
