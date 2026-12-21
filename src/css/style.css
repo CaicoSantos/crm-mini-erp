@@ -88,3 +88,11 @@ li {
     color: var(--texto-suave);
     margin-top: 5px;
 }
+
+input, select {
+    background-color: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    color: var(--texto);
+    padding: 10px;
+}
