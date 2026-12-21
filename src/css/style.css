@@ -1,0 +1,33 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #ffffff;
+    color: #ffffff;
+}
+
+header {
+    background-color: #141414;
+    padding: 20px;
+    border-bottom: 2px solid #7f00ff;
+}
+
+main {
+    padding: 20px;
+}
+
+section {
+    background-color: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #b366ff;
+}
