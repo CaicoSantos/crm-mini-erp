@@ -1,0 +1,16 @@
+:root {
+    --fundo: #101014;
+    --card: #1a1a22;
+    --borda: #2a2a35;
+    --violeta: #8b5cf6;
+    --ciano: #22d3ee;
+    --texto: #f4f4f5;
+    --texto-suave: #a1a1aa;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
