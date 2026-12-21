@@ -243,5 +243,83 @@ formPedido.addEventListener("submit", async (evento) => {
         body: JSON.stringify({ estoque: produto.estoque - quantidade })
     });
 
+    const cliente = clientesGlobais.find(c => c.id === clienteId);
+
+    await fetch(`${SUPABASE_URL}/rest/v1/contas`, {
+        method: "POST",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            descricao: `Pedido de ${cliente.nome}`,
+            tipo: "receber",
+            valor: total
+        })
+    });
+
+    location.reload();
+});
+
+async function buscarContas() {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/contas?select=*&order=vencimento.asc`, {
+        headers: {
+            "apikey": SUPABASE_KEY
+        }
+    });
+
+    const contas = await resposta.json();
+    const lista = document.getElementById("lista-contas");
+
+    contas.forEach(conta => {
+        const item = document.createElement("li");
+        const status = conta.pago ? "pago" : "pendente";
+        item.textContent = `${conta.descricao} - ${conta.tipo} R$ ${conta.valor} - vence ${conta.vencimento || "sem data"} - ${status} `;
+
+        if (!conta.pago) {
+            const botao = document.createElement("button");
+            botao.textContent = "Marcar pago";
+            botao.addEventListener("click", async () => {
+                await fetch(`${SUPABASE_URL}/rest/v1/contas?id=eq.${conta.id}`, {
+                    method: "PATCH",
+                    headers: {
+                        "apikey": SUPABASE_KEY,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ pago: true })
+                });
+                location.reload();
+            });
+            item.appendChild(botao);
+        }
+
+        lista.appendChild(item);
+    });
+}
+
+buscarContas();
+
+const formConta = document.getElementById("form-conta");
+
+formConta.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const novaConta = {
+        descricao: document.getElementById("conta-descricao").value,
+        tipo: document.getElementById("conta-tipo").value,
+        valor: Number(document.getElementById("conta-valor").value) || 0,
+        vencimento: document.getElementById("conta-vencimento").value || null
+    };
+
+    await fetch(`${SUPABASE_URL}/rest/v1/contas`, {
+        method: "POST",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(novaConta)
+    });
+
+    formConta.reset();
     location.reload();
 });

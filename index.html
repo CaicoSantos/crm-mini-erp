@@ -78,6 +78,21 @@
             <ul id="lista-pedidos"></ul>
         </section>
 
+        <section id="financeiro">
+            <h2>Financeiro</h2>
+            <form id="form-conta">
+                <input type="text" id="conta-descricao" placeholder="Descrição" required>
+                <select id="conta-tipo">
+                    <option value="receber">A receber</option>
+                    <option value="pagar">A pagar</option>
+                </select>
+                <input type="number" id="conta-valor" placeholder="Valor" step="0.01">
+                <input type="date" id="conta-vencimento">
+                <button type="submit">Lançar</button>
+            </form>
+            <ul id="lista-contas"></ul>
+        </section>
+
     </main>
 
     <script src="./src/js/script.js"></script>
