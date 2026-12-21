@@ -119,3 +119,46 @@ formLead.addEventListener("submit", async (evento) => {
     formLead.reset();
     location.reload();
 });
+
+async function buscarProdutos() {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=*`, {
+        headers: {
+            "apikey": SUPABASE_KEY
+        }
+    });
+
+    const produtos = await resposta.json();
+    const lista = document.getElementById("lista-produtos");
+
+    produtos.forEach(produto => {
+        const item = document.createElement("li");
+        item.textContent = `${produto.nome} - R$ ${produto.preco} - estoque: ${produto.estoque}`;
+        lista.appendChild(item);
+    });
+}
+
+buscarProdutos();
+
+const formProduto = document.getElementById("form-produto");
+
+formProduto.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const novoProduto = {
+        nome: document.getElementById("produto-nome").value,
+        preco: Number(document.getElementById("produto-preco").value) || 0,
+        estoque: Number(document.getElementById("produto-estoque").value) || 0
+    };
+
+    await fetch(`${SUPABASE_URL}/rest/v1/produtos`, {
+        method: "POST",
+        headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(novoProduto)
+    });
+
+    formProduto.reset();
+    location.reload();
+});
